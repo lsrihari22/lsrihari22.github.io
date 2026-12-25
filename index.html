@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sri Hari L, web developer</title>
+  <meta name="description" content="Projects by Sri Hari L: temporary file sharing, webhook delivery and document collection. Try them live and read how they were built.">
+  <meta name="theme-color" content="#04060b">
+  <link rel="canonical" href="https://lsrihari22.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lsrihari22.github.io/">
+  <meta property="og:title" content="Sri Hari L, web developer">
+  <meta property="og:description" content="Web software built to keep working when things break. Live projects and how they were made.">
+  <meta property="og:image" content="https://lsrihari22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div class="cursor" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="home" href="#top" aria-label="Sri Hari L, back to top">SH</a>
+    <nav aria-label="Sections">
+      <a href="#templink">TempLink</a>
+      <a href="#hookyard">Hookyard</a>
+      <a href="#stillneed">StillNeed</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="motion" type="button" aria-pressed="false">Reduce motion</button>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" data-stage="0">
+      <h1 aria-label="Sri Hari L"><span aria-hidden="true" data-stretch>SRI</span> <span aria-hidden="true" data-stretch>HARI L</span></h1>
+      <p class="lead" data-rise>I build web software that keeps working when things break.</p>
+      <p class="actions" data-rise>
+        <a class="button solid" href="#templink" data-magnet>See the projects</a>
+        <a class="button" href="https://github.com/lsrihari22" data-magnet>GitHub</a>
+      </p>
+      <p class="where" data-rise>CSE @ IIIT Dharwad</p>
+    </section>
+
+    <article class="project" id="templink" style="--accent:#7db4ff" aria-labelledby="t1">
+      <div class="scene" data-stage="1">
+        <div class="copy">
+          <h2 id="t1" data-split>TempLink</h2>
+          <p class="lead" data-rise>Share files with a link that deletes itself after a set time or number of downloads.</p>
+          <p class="actions" data-rise>
+            <a class="button solid" href="https://templink-srihari.onrender.com" data-magnet>Open the live demo</a>
+            <a class="button" href="https://github.com/lsrihari22/TempLink" data-magnet>Source code</a>
+          </p>
+          <p class="note" data-rise>The demo sleeps when nobody uses it, so the first load can take a minute. Files there are small, last a day at most and vanish when it sleeps.</p>
+          <button class="toy" type="button" data-toy="expire" data-rise><span class="spark" aria-hidden="true"></span><span data-label>Expire this link</span></button>
+        </div>
+      </div>
+      <div class="detail" data-dim>
+        <figure class="shot" data-tilt><img src="/shots/templink.webp" width="1280" height="860" loading="lazy" alt="TempLink's upload page with three files ready to share"></figure>
+        <div class="notes">
+          <h3>Built to hold up</h3>
+          <dl>
+            <div data-rise><dt>The last download goes to one person</dt><dd>The limit is checked and counted in a single SQL update. In a test, 10 people download at once with a limit of 3, and exactly 3 succeed.</dd></div>
+            <div data-rise><dt>The server can't read encrypted files</dt><dd>With encryption on, the browser locks files before uploading. The key stays in the part of the link that browsers never send.</dd></div>
+            <div data-rise><dt>Previews don't leak the file</dt><dd>The sender's browser draws a small picture, so looking at a preview never bypasses the download limit.</dd></div>
+          </dl>
+          <p class="stack">TypeScript, React, Express, PostgreSQL, Prisma, Docker</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="project flip" id="hookyard" style="--accent:#4fe3a8" aria-labelledby="t2">
+      <div class="scene" data-stage="2">
+        <div class="copy">
+          <h2 id="t2" data-split>Hookyard</h2>
+          <p class="lead" data-rise>Delivers events between apps, and retries when the receiving app is down.</p>
+          <p class="actions" data-rise>
+            <a class="button solid" href="https://hookyard-srihari.onrender.com/demo" data-magnet>Open the live demo</a>
+            <a class="button" href="https://github.com/lsrihari22/hookyard" data-magnet>Source code</a>
+          </p>
+          <p class="note" data-rise>You get your own copy with live traffic for ten minutes. The first load can take a minute.</p>
+          <button class="toy" type="button" data-toy="break" data-rise><span class="spark" aria-hidden="true"></span><span data-label>Break a receiver</span></button>
+        </div>
+      </div>
+      <div class="detail" data-dim>
+        <figure class="shot" data-tilt><img src="/shots/hookyard.webp" width="1240" height="775" loading="lazy" alt="Hookyard's dashboard: delivery chart, three healthy endpoints and one failing"></figure>
+        <div class="notes">
+          <h3>I crashed it on purpose</h3>
+          <p class="figures" data-rise>
+            <span><b data-count="20000">20,000</b> deliveries</span>
+            <span><b data-count="29">29</b> workers killed</span>
+            <span><b>0</b> lost</span>
+          </p>
+          <p class="note">One run on my laptop. 1.3% of deliveries arrived more than once, which receivers can detect.</p>
+          <dl>
+            <div data-rise><dt>A crashed worker loses nothing</dt><dd>Workers borrow each delivery for a limited time. If one dies, another picks the delivery up.</dd></div>
+            <div data-rise><dt>One broken receiver can't block the rest</dt><dd>Each has its own limit, and one that keeps failing is paused and tested before traffic returns.</dd></div>
+          </dl>
+          <p class="stack">TypeScript, Node.js, PostgreSQL, React</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="project" id="stillneed" style="--accent:#ffd84a" aria-labelledby="t3">
+      <div class="scene" data-stage="3">
+        <div class="copy">
+          <h2 id="t3" data-split>StillNeed</h2>
+          <p class="lead" data-rise>Collects documents from clients with one link, and reminds them only about what's missing.</p>
+          <p class="note" data-rise>A product in progress, so the code is private and it isn't online yet.</p>
+          <button class="toy" type="button" data-toy="check" data-rise><span class="spark" aria-hidden="true"></span><span data-label>Receive the next document</span></button>
+        </div>
+      </div>
+      <div class="detail" data-dim>
+        <figure class="shot pair" data-tilt>
+          <img src="/shots/stillneed.webp" width="1280" height="860" loading="lazy" alt="A StillNeed request with one approved item, one sent back and one to review">
+          <img class="phone" src="/shots/stillneed-phone.webp" width="375" height="780" loading="lazy" alt="The page a client sees on a phone, listing two items still needed">
+        </figure>
+        <div class="notes">
+          <h3>Made for people who hate chasing paperwork</h3>
+          <dl>
+            <div data-rise><dt>No account for the client</dt><dd>They open the link on a phone, upload, or say they don't have it.</dd></div>
+            <div data-rise><dt>A forwarded link is safe</dt><dd>The client link can add files but can't open them. Anyone else sees file names, not bank statements.</dd></div>
+            <div data-rise><dt>Reminders survive a mail outage</dt><dd>Emails wait in a queue and are retried. If one finally fails, the request says so.</dd></div>
+          </dl>
+          <p class="stack">TypeScript, Node.js, SQLite</p>
+        </div>
+      </div>
+    </article>
+
+    <section class="more" data-stage="4" aria-labelledby="t4">
+      <h2 id="t4" data-split>Smaller builds</h2>
+      <ul>
+        <li data-rise><a href="https://github.com/lsrihari22/ClipURL"><strong>ClipURL</strong><span>A link shortener with sign-up, made with React and Supabase. Code only.</span></a></li>
+        <li data-rise><a href="https://thoughtcanvas.onrender.com/"><strong>ThoughtsCanvas</strong><span>A blogging site rendered on the server with EJS templates. Live, but slow to wake up.</span></a></li>
+        <li data-rise><a href="https://github.com/lsrihari22/lsrihari22.github.io"><strong>This site</strong><span>Every shape is one cloud of particles, moved by a shader. Made with Three.js and GSAP.</span></a></li>
+      </ul>
+    </section>
+
+    <section class="contact" id="contact" data-stage="5" aria-labelledby="t5">
+      <h2 id="t5"><span data-stretch>SAY HELLO</span></h2>
+      <p class="lead" data-rise>The best place to reach me is GitHub.</p>
+      <p class="actions" data-rise><a class="button solid" href="https://github.com/lsrihari22" data-magnet>github.com/lsrihari22</a></p>
+    </section>
+  </main>
+  <p class="status" role="status"></p>
+</body>
+</html>
