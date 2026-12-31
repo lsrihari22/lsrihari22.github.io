@@ -2,9 +2,9 @@
 
 My portfolio: **https://lsrihari22.github.io**
 
-Every shape on the page is the same cloud of particles, moved between a black hole, a chain link, an event network,
-a checklist and a tunnel as you scroll. Each project has a button that shows what it does: expire the link, break a
-receiver, receive a document.
+Every shape on the page is the same cloud of particles, moved between a black hole, a network of services, a chain
+link, an event network, a checklist and a tunnel as you scroll. Each project has a button that shows what it does: cause an
+outage and find the culprit, expire the link, break a receiver, receive a document.
 
 ![The opening screen, with a black hole made of particles](public/og.png)
 

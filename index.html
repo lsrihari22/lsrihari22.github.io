@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sri Hari L, web developer</title>
-  <meta name="description" content="Projects by Sri Hari L: temporary file sharing, webhook delivery and document collection. Try them live and read how they were built.">
+  <meta name="description" content="Projects by Sri Hari L: finding the cause of outages, temporary file sharing, webhook delivery and document collection. Try them live and read how they were built.">
   <meta name="theme-color" content="#04060b">
   <link rel="canonical" href="https://lsrihari22.github.io/">
   <meta property="og:type" content="website">
@@ -24,6 +24,7 @@
   <header class="bar">
     <a class="home" href="#top" aria-label="Sri Hari L, back to top">SH</a>
     <nav aria-label="Sections">
+      <a href="#culprit">Culprit</a>
       <a href="#templink">TempLink</a>
       <a href="#hookyard">Hookyard</a>
       <a href="#stillneed">StillNeed</a>
@@ -38,16 +39,49 @@
       <h1 aria-label="Sri Hari L"><span aria-hidden="true" data-stretch>SRI</span> <span aria-hidden="true" data-stretch>HARI L</span></h1>
       <p class="lead" data-rise>I build web software that keeps working when things break.</p>
       <p class="actions" data-rise>
-        <a class="button solid" href="#templink" data-magnet>See the projects</a>
+        <a class="button solid" href="#culprit" data-magnet>See the projects</a>
         <a class="button" href="https://github.com/lsrihari22" data-magnet>GitHub</a>
       </p>
       <p class="where" data-rise>CSE @ IIIT Dharwad</p>
     </section>
 
-    <article class="project" id="templink" style="--accent:#7db4ff" aria-labelledby="t1">
+    <article class="project flip" id="culprit" style="--accent:#ff8f85" aria-labelledby="t1">
       <div class="scene" data-stage="1">
         <div class="copy">
-          <h2 id="t1" data-split>TempLink</h2>
+          <h2 id="t1" data-split>Culprit</h2>
+          <p class="lead" data-rise>Finds which service caused an outage, and shows the evidence.</p>
+          <p class="actions" data-rise>
+            <a class="button solid" href="https://lsrihari22.github.io/culprit/" data-magnet>Open the live demo</a>
+            <a class="button" href="https://github.com/lsrihari22/culprit" data-magnet>Source code</a>
+          </p>
+          <p class="note" data-rise>Step through six recorded outages in your browser. See what it knew after 30 seconds, and after ten minutes.</p>
+          <button class="toy" type="button" data-toy="outage" data-rise><span class="spark" aria-hidden="true"></span><span data-label>Cause an outage</span></button>
+        </div>
+      </div>
+      <div class="detail" data-dim>
+        <figure class="shot" data-tilt><img src="/shots/culprit.webp" width="1280" height="860" loading="lazy" alt="Culprit's report on a recorded outage: ts-order-service is the first suspect, and the calls around it that got slower are the evidence"></figure>
+        <div class="notes">
+          <h3>Tested on outages it had never seen</h3>
+          <p class="figures even" data-rise>
+            <span><b data-count="490">490</b> recorded outages</span>
+            <span><b><span data-count="84">84</span>%</b> right on the first try</span>
+            <span><b><span data-count="97">97</span>%</b> in the first three</span>
+          </p>
+          <p class="note">BARO, a published method that reads only metrics, is right first in 54%. On the 250 outages where both read the same data, it's 84% against 70%.</p>
+          <dl>
+            <div data-rise><dt>It looks between services</dt><dd>One slow service slows down everything that calls it. Culprit measures the time between services, and looks for the one whose connections all got worse.</dd></div>
+            <div data-rise><dt>Crashes don't corrupt the data</dt><dd>I killed its Kafka consumers 84 times during 1.8 million messages. None were lost, and none were counted twice.</dd></div>
+            <div data-rise><dt>AI summaries are checked</dt><dd>A language model can write up the outage. Any sentence with a number or service that isn't in the evidence is removed.</dd></div>
+          </dl>
+          <p class="stack">Python, Kafka, PostgreSQL, OpenTelemetry, FastAPI, React, TypeScript, Docker</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="project" id="templink" style="--accent:#7db4ff" aria-labelledby="t2">
+      <div class="scene" data-stage="2">
+        <div class="copy">
+          <h2 id="t2" data-split>TempLink</h2>
           <p class="lead" data-rise>Share files with a link that deletes itself after a set time or number of downloads.</p>
           <p class="actions" data-rise>
             <a class="button solid" href="https://templink-srihari.onrender.com" data-magnet>Open the live demo</a>
@@ -71,10 +105,10 @@
       </div>
     </article>
 
-    <article class="project flip" id="hookyard" style="--accent:#4fe3a8" aria-labelledby="t2">
-      <div class="scene" data-stage="2">
+    <article class="project flip" id="hookyard" style="--accent:#4fe3a8" aria-labelledby="t3">
+      <div class="scene" data-stage="3">
         <div class="copy">
-          <h2 id="t2" data-split>Hookyard</h2>
+          <h2 id="t3" data-split>Hookyard</h2>
           <p class="lead" data-rise>Delivers events between apps, and retries when the receiving app is down.</p>
           <p class="actions" data-rise>
             <a class="button solid" href="https://hookyard-srihari.onrender.com/demo" data-magnet>Open the live demo</a>
@@ -103,10 +137,10 @@
       </div>
     </article>
 
-    <article class="project" id="stillneed" style="--accent:#ffd84a" aria-labelledby="t3">
-      <div class="scene" data-stage="3">
+    <article class="project" id="stillneed" style="--accent:#ffd84a" aria-labelledby="t4">
+      <div class="scene" data-stage="4">
         <div class="copy">
-          <h2 id="t3" data-split>StillNeed</h2>
+          <h2 id="t4" data-split>StillNeed</h2>
           <p class="lead" data-rise>Collects documents from clients with one link, and reminds them only about what's missing.</p>
           <p class="note" data-rise>A product in progress, so the code is private and it isn't online yet.</p>
           <button class="toy" type="button" data-toy="check" data-rise><span class="spark" aria-hidden="true"></span><span data-label>Receive the next document</span></button>
@@ -129,8 +163,8 @@
       </div>
     </article>
 
-    <section class="more" data-stage="4" aria-labelledby="t4">
-      <h2 id="t4" data-split>Smaller builds</h2>
+    <section class="more" data-stage="5" aria-labelledby="t5">
+      <h2 id="t5" data-split>Smaller builds</h2>
       <ul>
         <li data-rise><a href="https://github.com/lsrihari22/ClipURL"><strong>ClipURL</strong><span>A link shortener with sign-up, made with React and Supabase. Code only.</span></a></li>
         <li data-rise><a href="https://thoughtcanvas.onrender.com/"><strong>ThoughtsCanvas</strong><span>A blogging site rendered on the server with EJS templates. Live, but slow to wake up.</span></a></li>
@@ -138,8 +172,8 @@
       </ul>
     </section>
 
-    <section class="contact" id="contact" data-stage="5" aria-labelledby="t5">
-      <h2 id="t5"><span data-stretch>SAY HELLO</span></h2>
+    <section class="contact" id="contact" data-stage="6" aria-labelledby="t6">
+      <h2 id="t6"><span data-stretch>SAY HELLO</span></h2>
       <p class="lead" data-rise>Find me on LinkedIn or GitHub.</p>
       <p class="actions" data-rise><a class="button solid" href="https://www.linkedin.com/in/srihari-l/" data-magnet>LinkedIn</a> <a class="button" href="https://github.com/lsrihari22" data-magnet>GitHub</a></p>
     </section>

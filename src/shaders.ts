@@ -1,8 +1,11 @@
+import { services } from "./shapes";
+
 export const particleVertex = `
-uniform float uTime, uStage, uIntro, uWarp, uExpire, uBreak, uCheck, uSize, uPull;
+uniform float uTime, uStage, uIntro, uWarp, uOutage, uFound, uExpire, uBreak, uCheck, uSize, uPull;
 uniform vec2 uMouse;
+uniform vec3 uServices[${services.length}];
 attribute vec3 aLink, aLane, aPortal;
-attribute vec4 aSheet, aRand;
+attribute vec4 aNetwork, aSheet, aRand;
 varying vec3 vColor;
 varying float vAlpha;
 
@@ -44,6 +47,61 @@ Dot hole() {
     d.a = 0.35 + 0.4 * aRand.z;
     d.s = 1.0 + aRand.w;
   }
+  return d;
+}
+
+vec3 sway(vec3 p) {
+  p.xz *= rot(0.26 * sin(uTime * 0.28));
+  p.yz *= rot(0.14 + 0.08 * sin(uTime * 0.4));
+  return p;
+}
+
+Dot ring(vec3 to, vec3 b) {
+  Dot d;
+  float on = clamp(uFound * 1.6 - aRand.y * 0.6, 0.0, 1.0);
+  on = 1.0 - pow(1.0 - on, 3.0);
+  vec3 dust = b * vec3(4.0, 3.1, 2.6) * (0.75 + aRand.w * 0.4);
+  dust.xz *= rot(uTime * 0.06);
+  float angle = aNetwork.z * 6.2831 + uTime * 0.35;
+  d.p = mix(dust, sway(to) + vec3(cos(angle), sin(angle), 0.0) * aNetwork.w, on);
+  d.c = mix(vec3(0.5, 0.45, 0.95), vec3(1.0, 0.9, 0.82), on);
+  d.a = mix(0.22, 0.75, on);
+  d.s = 0.75 + aRand.w * 0.5;
+  return d;
+}
+
+Dot service(vec3 to, vec3 b) {
+  Dot d;
+  float hop = aNetwork.w;
+  float hot = smoothstep(hop * 0.24, hop * 0.24 + 0.28, uOutage);
+  float mine = step(hop, 0.6);
+  vec3 p;
+  if (abs(aNetwork.x - aNetwork.y) < 0.5) {
+    b.xz *= rot(uTime * 0.6);
+    p = to + b * aNetwork.z * 0.33 * (1.0 + hot * 0.22 * (0.5 + 0.5 * sin(uTime * 5.0 - hop)));
+    d.a = 0.62;
+  } else {
+    float moving = step(0.0, aNetwork.z);
+    float s = mix(-aNetwork.z, fract(aNetwork.z + uTime * 0.16), moving);
+    s = mix(s, pow(s, 0.4), hot * moving);
+    p = mix(uServices[int(max(aNetwork.x, 0.0) + 0.5)], to, s) + b * (0.018 + moving * 0.03 + hot * 0.04);
+    d.a = mix(0.2, 0.62, moving) + hot * 0.1;
+  }
+  vec3 good = mix(vec3(0.38, 0.3, 1.0), vec3(0.62, 0.72, 1.0), aRand.w);
+  d.c = mix(good, vec3(1.0, 0.2, 0.15), hot);
+  d.c = mix(d.c, mix(vec3(0.3, 0.32, 0.45), vec3(1.0, 0.3, 0.2), mine), uFound);
+  d.a *= mix(1.0, mix(0.4, 1.15, mine), uFound);
+  d.p = sway(p);
+  d.s = 0.75 + aRand.w * 0.5;
+  return d;
+}
+
+Dot network() {
+  Dot d;
+  vec3 b = ball(aRand.y, aRand.z);
+  vec3 to = uServices[int(aNetwork.y + 0.5)];
+  if (aNetwork.x < -0.5) d = ring(to, b);
+  else d = service(to, b);
   return d;
 }
 
@@ -142,16 +200,17 @@ Dot portal() {
 Dot shape(float i) {
   Dot d;
   if (i < 0.5) d = hole();
-  else if (i < 1.5) d = link();
-  else if (i < 2.5) d = lane();
-  else if (i < 3.5) d = sheet();
-  else if (i < 4.5) d = portal();
+  else if (i < 1.5) d = network();
+  else if (i < 2.5) d = link();
+  else if (i < 3.5) d = lane();
+  else if (i < 4.5) d = sheet();
+  else if (i < 5.5) d = portal();
   else d = hole();
   return d;
 }
 
 void main() {
-  float stage = clamp(uStage, 0.0, 4.999);
+  float stage = clamp(uStage, 0.0, 5.999);
   float from = floor(stage);
   float t = clamp(fract(stage) * 1.55 - aRand.y * 0.55, 0.0, 1.0);
   t = t * t * (3.0 - 2.0 * t);

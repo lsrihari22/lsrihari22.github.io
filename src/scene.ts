@@ -1,17 +1,18 @@
 import { gsap } from "gsap";
 import {
   AdditiveBlending, Color, HalfFloatType, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points,
-  Scene, ShaderMaterial, SphereGeometry, Vector2, Vector4, WebGLRenderer, WebGLRenderTarget,
+  Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { finalFragment, particleFragment, particleVertex, skyFragment, skyVertex } from "./shaders";
-import { createParticles } from "./shapes";
+import { createParticles, services } from "./shapes";
 
 const places = [
   { x: 2.5, y: 0.25, scale: 1, tint: "#ff6a2a" },
+  { x: -3.5, y: 0, scale: 0.8, tint: "#7a3cff" },
   { x: 2.9, y: 0, scale: 0.98, tint: "#1e5bff" },
   { x: -3.75, y: 0, scale: 0.68, tint: "#0fb981" },
   { x: 3, y: 0, scale: 0.95, tint: "#d43f75" },
@@ -37,6 +38,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
 
   const uniforms = {
     uTime: { value: still ? 6 : 0 }, uStage: { value: 0 }, uIntro: { value: still ? 1 : 0 }, uWarp: { value: 0 },
+    uServices: { value: services.map((place) => new Vector3(...place)) }, uOutage: { value: 0 }, uFound: { value: 0 },
     uExpire: { value: 0 }, uBreak: { value: 0 }, uCheck: { value: 1 }, uSize: { value: 1 }, uPull: { value: 0 },
     uDim: { value: 1 }, uMouse: { value: new Vector2(99, 99) },
   };
@@ -115,7 +117,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
     group.position.x = (a.x + (b.x - a.x) * smooth) * spread;
     group.position.y = a.y + (b.y - a.y) * smooth + (wide ? 0 : halfHeight * 0.42);
     group.scale.setScalar((a.scale + (b.scale - a.scale) * smooth) * fit);
-    const near = Math.max(0, 1 - Math.min(Math.abs(shownStage), Math.abs(5 - shownStage)) * 2.4);
+    const near = Math.max(0, 1 - Math.min(Math.abs(shownStage), Math.abs(places.length - 1 - shownStage)) * 2.4);
     core.scale.setScalar(Math.max(0.001, near * Math.min(1, uniforms.uIntro.value * 1.2)));
     core.visible = near > 0.01;
     skyUniforms.uTint.value.copy(colors[from]!).lerp(colors[from + 1]!, smooth);
@@ -203,6 +205,10 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean) {
   return {
     state,
     request,
+    outage(step: number) {
+      tween(uniforms.uOutage, step > 0 ? 1 : 0, step > 0 ? 1.8 : 0.9);
+      tween(uniforms.uFound, step > 1 ? 1 : 0, step > 1 ? 1.5 : 0.7);
+    },
     expire(on: boolean) { tween(uniforms.uExpire, on ? 1 : 0, on ? 2 : 1.4); },
     breakLane(on: boolean) { tween(uniforms.uBreak, on ? 1 : 0, 0.8); },
     check(done: number) { tween(uniforms.uCheck, done, 0.9, "power2.out"); },

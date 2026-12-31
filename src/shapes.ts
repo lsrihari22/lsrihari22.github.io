@@ -12,6 +12,49 @@ function seeded(seed: number) {
   };
 }
 
+/** Culprit's network: where each service is, and who calls whom. */
+export const services: [number, number, number][] = [
+  [-3.1, 0.1, 0], [-1.55, 1.6, 0.6], [-1.35, 0.15, -0.9], [-1.6, -1.6, 0.4], [0.1, 2.3, -0.5], [0.55, 0.45, 0.5],
+  [0.05, -1.05, 1.1], [0.4, -2.35, -0.6], [2.2, 1.6, 0.6], [2.6, 0.05, -0.8], [2.15, -1.55, 0.7],
+];
+const calls = [
+  [0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 5], [3, 6], [3, 7], [4, 8], [5, 8], [5, 9], [6, 5], [6, 10], [7, 10],
+] as const;
+const culprit = 5;
+
+/** How many calls away from the culprit each service is. Slowness only travels from a service to its callers. */
+function hops() {
+  const found: number[] = services.map((_, index) => (index === culprit ? 0 : 9));
+  for (let round = 1; round < services.length; round++) {
+    for (const [caller, callee] of calls) found[caller] = Math.min(found[caller]!, found[callee]! + 1);
+  }
+  return found;
+}
+
+/** Per particle: caller, callee, place, hops. The same service twice is the service itself, and caller -1 is the ring. */
+function createNetwork(count: number) {
+  const random = seeded(7);
+  const far = hops();
+  const network = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const part = random();
+    if (part < 0.34) {
+      const service = Math.floor(random() * services.length);
+      network.set([service, service, Math.cbrt(random()), far[service]!], i * 4);
+    } else if (part < 0.9) {
+      const [caller, callee] = calls[Math.floor(random() * calls.length)]!;
+      const packet = Math.floor(random() * 4) / 4;
+      const place = random() < 0.4 ? packet - Math.pow(random(), 2) * 0.12 + 1 : -random();
+      network.set([caller, callee, place, caller === culprit ? 0.5 : far[callee]! + 0.5], i * 4);
+    } else {
+      const tick = random() < 0.3;
+      const angle = tick ? Math.floor(random() * 4) / 4 : random();
+      network.set([-1, culprit, angle, tick ? 0.72 + random() * 0.34 : 0.78 + (random() - 0.5) * 0.05], i * 4);
+    }
+  }
+  return network;
+}
+
 export function createParticles(count: number) {
   const random = seeded(22);
   const gauss = () => (random() + random() + random() - 1.5) * 0.9;
@@ -117,6 +160,7 @@ export function createParticles(count: number) {
 
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(hole, 3));
+  geometry.setAttribute("aNetwork", new BufferAttribute(createNetwork(count), 4));
   geometry.setAttribute("aLink", new BufferAttribute(link, 3));
   geometry.setAttribute("aLane", new BufferAttribute(lane, 3));
   geometry.setAttribute("aSheet", new BufferAttribute(sheet, 4));

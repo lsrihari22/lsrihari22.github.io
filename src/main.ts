@@ -95,13 +95,23 @@ function splitLetters(element: HTMLElement) {
 }
 
 function toys() {
+  let outage = 0;
   let expired = false;
   let broken = false;
   let done = 1;
   const label = (button: HTMLElement, text: string) => (button.querySelector("[data-label]")!.textContent = text);
   for (const button of all<HTMLButtonElement>("[data-toy]")) {
     button.addEventListener("click", () => {
-      if (button.dataset.toy === "expire") {
+      if (button.dataset.toy === "outage") {
+        outage = (outage + 1) % 3;
+        space?.outage(outage);
+        label(button, ["Cause an outage", "Find the culprit", "Fix it"][outage]!);
+        status.textContent = [
+          "Fixed. Every service is fast again",
+          "One service got slow, and five others slowed down with it",
+          "Found it. The slow calls all lead to one service",
+        ][outage]!;
+      } else if (button.dataset.toy === "expire") {
         expired = !expired;
         space?.expire(expired);
         label(button, expired ? "Make a new link" : "Expire this link");

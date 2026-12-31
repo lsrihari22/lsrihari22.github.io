@@ -6,7 +6,7 @@ test("every section is readable and accessible", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/no-webgl/);
-  for (const name of ["TempLink", "Hookyard", "StillNeed", "Smaller builds", "SAY HELLO"]) {
+  for (const name of ["Culprit", "TempLink", "Hookyard", "StillNeed", "Smaller builds", "SAY HELLO"]) {
     const heading = page.getByRole("heading", { level: 2, name });
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toBeVisible();
@@ -32,6 +32,12 @@ test("the page never scrolls sideways", async ({ page }) => {
 
 test("the project buttons change state and announce it", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Cause an outage" }).click();
+  await expect(page.getByRole("status")).toHaveText("One service got slow, and five others slowed down with it");
+  await page.getByRole("button", { name: "Find the culprit" }).click();
+  await expect(page.getByRole("status")).toHaveText("Found it. The slow calls all lead to one service");
+  await page.getByRole("button", { name: "Fix it" }).click();
+  await expect(page.getByRole("button", { name: "Cause an outage" })).toBeVisible();
   await page.getByRole("button", { name: "Expire this link" }).click();
   await expect(page.getByRole("button", { name: "Make a new link" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("The link crumbled into dust");
@@ -65,6 +71,6 @@ test("the content works without JavaScript", async ({ browser, baseURL }) => {
   const page = await context.newPage();
   await page.goto(baseURL!);
   await expect(page.getByRole("heading", { level: 1, name: "Sri Hari L" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the live demo" })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Open the live demo" })).toHaveCount(3);
   await context.close();
 });
